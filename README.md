@@ -2,9 +2,20 @@
 
 A small Flask server behind a push-to-talk voice assistant built on an ESP32. The board records a short WAV clip, POSTs it here, and shows the transcript and the reply on a 128x64 OLED.
 
-![The finished device: the OLED shows the transcript "How are you?" and the reply "I'm doing great, thanks"](docs/device.jpg)
-
-*The finished device (hardware by my lab partner). The OLED shows the transcript and the reply this server sent back.*
+```mermaid
+sequenceDiagram
+    participant D as ESP32 + OLED
+    participant S as Flask server
+    participant W as Whisper (Hugging Face)
+    participant G as Llama 3.1 8B (Groq)
+    D->>S: POST /process_audio (WAV)
+    S->>W: speech to text
+    W-->>S: transcript
+    S->>G: transcript + short-reply prompt
+    G-->>S: reply
+    S-->>D: JSON {transcript, response}
+    Note over D: shows both on the 128x64 OLED
+```
 
 It was a team project for our Embedded Systems lab (3rd year, December 2025). I wrote this server. The device firmware and hardware were team work, built on top of Dsn Industries' open-source DIY AI assistant. The team repo with the full firmware is [MrRanMiz/DIY-AI-Assistant](https://github.com/MrRanMiz/DIY-AI-Assistant).
 
